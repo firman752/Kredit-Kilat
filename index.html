@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Simulasi Pinjaman Profesional</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- FONT & BASE STYLES --- */
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: #f8f9fa;
+            color: #212529;
+            padding-bottom: 70px; /* Jarak untuk footer */
+        }
+        
+        /* --- LAYOUT UTAMA & HALAMAN --- */
+        #main-page, #loan-form-page, #pencairan-page, #account-page, #history-page, #timer-page {
+            display: none; 
+            padding: 0;
+        }
+
+        body > #main-page {
+            display: block; 
+            /* Tambahan padding-bottom di main-page agar konten tidak tertutup iklan */
+            padding-bottom: 15px; 
+        }
+
+        /* --- HEADER UMUM --- */
+        .app-header, .page-header {
+            background-color: #1e8449; /* Hijau Utama */
+            color: white;
+            padding: 15px 20px;
+            text-align: center; 
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            z-index: 10;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .page-header .icon-left, .page-header .icon-right {
+            font-size: 20px;
+            cursor: pointer;
+            width: 25px;
+            text-align: center;
+        }
+        .header-left, .header-right {
+            min-width: 25px;
+        }
+        .header-left i, .header-right i {
+            cursor: pointer;
+        }
+        
+        /* --- HALAMAN DEPAN (BERANDA - MAIN PAGE) --- */
+        .main-content {
+            padding: 0 20px;
+        }
+        
+        .promo-banner {
+            background: linear-gradient(135deg, #ff9900, #ff5722);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .promo-banner h3 {
+            margin: 0 0 5px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .promo-banner p {
+            margin: 0 0 15px;
+            font-size: 14px;
+        }
+        .promo-banner button {
+            background-color: white;
+            color: #ff9900;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .active-loan-list-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 20px 0 15px;
+            color: #343a40;
+        }
+        
+        /* --- CARD PINJAMAN (Digunakan di main-page dan history-page) --- */
+        .loan-item-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+            margin-bottom: 15px;
+            padding: 15px;
+            border-left: 5px solid #1e8449;
+            position: relative;
+        }
+        .loan-item-card h5 {
+            margin: 0 0 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e8449;
+        }
+        .loan-item-card .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            padding: 4px 0;
+        }
+        .loan-item-card button {
+            background-color: #1e8449;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            float: right;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .loan-item-card.Lunas {
+            border-left: 5px solid #6c757d;
+        }
+        .loan-item-card.Lunas h5 {
+            color: #6c757d;
+        }
+        
+        /* --- HALAMAN FORM PENGAJUAN (#loan-form-page) --- */
+        .loan-form-content {
+            padding: 20px;
+        }
+        .loan-amount-card, .summary-details {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        .current-amount-display h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e8449;
+            margin: 0;
+        }
+        .current-amount-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .current-amount-display .ubah-btn {
+            color: #1e8449;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+        #loan-slider {
+            flex-grow: 1;
+            margin: 0 15px;
+            height: 8px;
+        }
+        .detail-row-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+        }
+        .detail-value-main {
+            text-align: right;
+            font-size: 15px;
+            font-weight: 600;
+            color: #343a40;
+            display: flex;
+            align-items: center;
+        }
+        .tenor-option {
+            padding: 8px 15px;
+            margin-right: 10px;
+            margin-bottom: 10px; /* Tambahkan ruang antar baris */
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid #ced4da;
+            font-size: 14px;
+            display: inline-block;
+        }
+        .tenor-option.active {
+            background-color: #1e8449;
+            color: white;
+            border-color: #1e8449;
+        }
+        .fixed-submit-button {
+            position: fixed;
+            bottom: 70px; 
+            left: 0;
+            width: 100%;
+            padding: 10px 20px;
+            background-color: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+        }
+        .fixed-submit-button button {
+            width: 100%;
+            background-color: #1e8449;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        /* --- TIMER PAGE STYLES (NEW DESIGN) --- */
+        #timer-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            background-color: white;
+            position: fixed; 
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+        .timer-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin-bottom: 25px;
+        }
+        /* SVG Circle Styles */
+        .timer-container svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: rotate(-90deg); /* Mulai dari atas */
+        }
+        .timer-circle-bg {
+            fill: none;
+            stroke: #e0e0e0;
+            stroke-width: 10;
+        }
+        .timer-circle-progress {
+            fill: none;
+            stroke: #1e8449;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear; /* Animasi smooth setiap detik */
+        }
+        #timer-countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: 700;
+            color: #1e8449;
+        }
+        #timer-message {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        #timer-subtitle {
+            color: #6c757d;
+            font-size: 14px;
+            max-width: 80%;
+        }
+        
+        /* --- PENCARIAN PAGE --- */
+        #pencairan-page .main-content {
+            padding: 20px;
+        }
+        .success-checkmark {
+            font-size: 80px; 
+            color: #28a745; 
+            margin-top: 50px;
+        }
+        .transaction-detail-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        .transaction-detail-card h3 {
+            margin-top: 0;
+            color: #1e8449;
+        }
+        .transaction-detail-card .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 15px;
+        }
+        .transaction-detail-card .detail-row strong {
+            color: #343a40;
+        }
+        
+        /* --- AKUN SAYA PAGE --- */
+        .setting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .setting-item i {
+            margin-right: 15px;
+            color: #1e8449;
+        }
+        .setting-item span {
+            flex-grow: 1;
+            font-size: 16px;
+        }
+        
+        /* --- MODAL STYLES --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5); 
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 20% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%; 
+            max-width: 400px; 
+        }
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .modal-footer button {
+            background-color: #1e8449;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* --- FOOTER / BOTTOM NAVIGATION --- */
+        .app-footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #adb5bd;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .nav-item i {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .nav-item.active {
+            color: #1e8449;
+        }
+
+        /* --- STYLES BARU UNTUK BANNER IKLAN DI BAWAH --- */
+        #ad-banner-bottom {
+            position: fixed;
+            bottom: 70px; /* Di atas footer (tinggi 70px) */
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background-color: #f8f9fa; /* Warna dasar */
+            padding: 8px 15px;
+            box-sizing: border-box;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+            z-index: 900; /* Di bawah footer (1000) */
+        }
+
+        .ad-content {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(90deg, #e0f7fa, #b2ebf2); /* Gradient Iklan */
+            border-radius: 8px;
+            padding: 8px;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .ad-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-right: 10px;
+            background-color: #00bcd4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .ad-text h4 {
+            margin: 0;
+            font-size: 15px;
+            color: #00796b; /* Warna teks utama */
+        }
+
+        .ad-text p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: #455a64;
+        }
+        /* Akhir style baru */
+    </style>
+</head>
+<body>
+
+<div id="main-page">
+    <div class="app-header page-header" style="height: 100px; align-items: flex-start; padding-top: 25px;">
+        <div class="header-left">
+            <i class="fas fa-arrow-left" style="opacity: 0;"></i>
+        </div>
+        <div style="flex-grow: 1; text-align: center;">
+            <span class="header-title">Modal Kilat</span>
+            <div style="font-size: 14px; font-weight: 500; margin-top: 5px;">Total Pinjaman Aktif</div>
+            <h1 style="margin: 5px 0 0; font-size: 32px;" id="total-loan-display">Rp 0</h1>
+        </div>
+        <div class="header-right">
+            <i class="fas fa-headset"></i>
+        </div>
+    </div>
+
+    <div class="main-content" style="margin-top: -30px;">
+        <div class="promo-banner">
+            <h3>PROMO! Bunga 0.8% untuk Pinjaman Baru!</h3>
+            <p>Cairkan hingga **Rp 50 Juta** tanpa perlu jaminan.</p>
+            <button onclick="goToLoanForm()">Ajukan Sekarang</button>
+        </div>
+
+        <h3 class="active-loan-list-header">Riwayat Pinjaman Aktif (<span id="active-loan-count">0</span>)</h3>
+        
+        <div id="active-loan-list">
+            <p style="text-align: center; color: #6c757d; padding: 20px 0;">Belum ada pinjaman aktif saat ini.</p>
+        </div>
+    </div>
+
+    <div id="ad-banner-bottom">
+        <div class="ad-content" onclick="goToLoanForm()">
+            <div class="ad-image">
+                
+            </div>
+            <div class="ad-text">
+                <h4>🎉 **Pinjaman Cepat, Bunga Rendah!**</h4>
+                <p>Dapatkan diskon 20% biaya layanan sekarang juga! **Klik di sini.**</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="loan-form-page">
+    <div class="page-header">
+        <div class="header-left">
+            <i class="fas fa-arrow-left" onclick="goToMainPage()"></i>
+        </div>
+        <span class="header-title" style="margin: 0 auto;">Ajukan Pinjaman</span>
+        <div class="header-right">
+            <span class="ubah-btn" onclick="alert('Navigasi ke halaman limit.')">Limit Tersedia: <span id="max-loan-display">Rp50.000.000</span> </span>
+        </div>
+    </div>
+
+    <div class="loan-form-content" style="padding-bottom: 120px;"> 
+        
+        <div class="loan-amount-card">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6c757d;">
+                <span>Lanjutkan untuk ke proses pencairan dana</span>
+            </div>
+            <div class="current-amount-display">
+                <h1 id="display-amount">Rp10.000.000</h1>
+                <span class="ubah-btn" onclick="openBankModal()">Ubah</span>
+            </div>
+
+            <div class="slider-container">
+                <button onclick="changeLoanAmount(-500000)">-</button>
+                <input type="range" id="loan-slider" min="1000000" max="50000000" step="500000" value="10000000">
+                <button onclick="changeLoanAmount(500000)">+</button>
+            </div>
+        </div>
+        
+        <div class="summary-details">
+            <h4 id="display-tenor-title" style="margin-top: 0;">Tenor Pinjaman 1 Bulan × 9 Cicilan</h4>
+            <div id="tenor-options-container" style="padding-top: 10px;">
+                <span class="tenor-option" data-tenor="3" onclick="selectTenor(this, 3)">3x Cicilan</span>
+                <span class="tenor-option" data-tenor="6" onclick="selectTenor(this, 6)">6x Cicilan</span>
+                <span class="tenor-option active" data-tenor="9" onclick="selectTenor(this, 9)">9x Cicilan</span>
+                <span class="tenor-option" data-tenor="12" onclick="selectTenor(this, 12)">12x Cicilan</span>
+                <span class="tenor-option" data-tenor="24" onclick="selectTenor(this, 24)">
+                    24x Cicilan <span style="font-size: 10px; background: #007bff; color: white; padding: 2px 5px; border-radius: 5px;">Populer</span>
+                </span>
+            </div>
+        </div>
+        
+        <div class="summary-details" style="background-color: #fffbe6; border: 1px solid #ffe0b2;">
+            <div style="display: flex; justify-content: space-between; align-items: center; color: #ff9800;">
+                <span style="font-size: 16px; font-weight: 600;"><i class="fas fa-ticket-alt"></i> KUPON</span>
+                <span style="font-size: 12px;">Sisa <span id="real-time-clock">00:00:00</span> ></span>
+            </div>
+            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong style="color: #343a40;">Khusus Pengguna</strong><br>
+                    <span style="color: #ff9800; font-weight: 600;">Diskon Bunga (Jika Ada)</span>
+                </div>
+                <div style="text-align: right;">
+                    <span style="font-size: 12px; color: #6c757d;">Hemat</span>
+                    <h4 style="margin: 0; color: #1e8449;" id="display-hemat">Rp0</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-details">
+            <div class="detail-row-main" style="cursor: default;">
+                <span class="detail-label-main">Jumlah Diterima</span>
+                <span class="detail-value-main">
+                    <span id="summary-received">Rp10.000.000</span>
+                    <i class="fas fa-chevron-right" style="margin-left: 5px;"></i>
+                </span>
+            </div>
+            <div class="detail-row-main" style="cursor: default;">
+                <span class="detail-label-main">Jadwal Cicilan</span>
+                <span class="detail-value-main">
+                    <span id="summary-installment-amount">Rp1.144.167</span>
+                    <span id="summary-due-date" style="font-size: 14px; margin-left: 10px; color: #6c757d;">01/12/2025</span>
+                    <i class="fas fa-chevron-right" style="margin-left: 5px;"></i>
+                </span>
+            </div>
+            <div class="detail-row-main" onclick="openBankModal()" style="border-bottom: none;">
+                <span class="detail-label-main">Rekening Pencairan</span>
+                <span class="detail-value-main">
+                    <span id="summary-bank">BCA*1135</span>
+                    <i class="fas fa-chevron-right" style="margin-left: 5px;"></i>
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="fixed-submit-button">
+        <button onclick="startTimer()">Ajukan Sekarang</button>
+    </div>
+</div>
+
+<div id="history-page" style="display: none;">
+    <div class="page-header">
+        <div class="header-left">
+            <i class="fas fa-arrow-left" onclick="goToMainPage()"></i>
+        </div>
+        <span class="header-title" style="margin: 0 auto;">Riwayat Pinjaman</span>
+        <div class="header-right">
+             <i class="fas fa-headset"></i>
+        </div>
+    </div>
+
+    <div class="history-content">
+        <h3 class="active-loan-list-header" style="margin-top: 10px;">Total Pinjaman Aktif</h3>
+        <p style="font-size: 28px; font-weight: 700; color: #1e8449; margin: 0 0 20px;" id="total-active-loan-history">Rp 0</p>
+        
+        <div id="loan-history-list">
+             <p style="text-align: center; color: #6c757d; padding-top: 30px; display: none;" id="empty-history-message">
+                Anda belum memiliki riwayat pinjaman.
+            </p>
+        </div>
+    </div>
+</div>
+
+
+<div id="pencairan-page" style="display: none;">
+    <div class="page-header" style="background-color: white; color: #1e8449;">
+        <div class="header-left">
+            <i class="fas fa-arrow-left" onclick="goToMainPage()"></i>
+        </div>
+        <span class="header-title" style="margin: 0 auto; color: #1e8449;">Aplikasi Simulasi Pinjaman Pro...</span>
+        <div class="header-right">
+            <i class="fas fa-ellipsis-v" style="color: #6c757d;"></i>
+        </div>
+    </div>
+    <div class="main-content" style="text-align: center; padding: 0;">
+        <i class="fas fa-check-circle success-checkmark"></i>
+        <h2 style="color: #1e8449;">PINJAMAN Berhasil Dicairkan!</h2>
+        <p style="color: #6c757d;">Dana telah berhasil ditransfer ke rekening tujuan Anda.</p>
+        
+        <div class="transaction-detail-card" style="margin: 20px;">
+            <h3>Detail Transaksi</h3>
+            <div class="detail-row">
+                <span>Jumlah Ditransfer:</span>
+                <strong id="pencairan-amount">Rp 6.550.000</strong>
+            </div>
+            <div class="detail-row">
+                <span>Bank Penerima:</span>
+                <strong id="pencairan-bank">BRI</strong>
+            </div>
+            <div class="detail-row">
+                <span>No. Rekening:</span>
+                <strong id="pencairan-bank-acc">1234567890</strong>
+            </div>
+            <div class="detail-row">
+                <span>Tanggal Pencairan:</span>
+                <strong id="pencairan-date">15 November 2025</strong> 
+            </div>
+            <div class="detail-row">
+                <span>Total Pembayaran:</span>
+                <strong id="pencairan-total-payment">Rp 7.336.000</strong>
+            </div>
+            <div class="detail-row">
+                <span>Jatuh Tempo:</span>
+                <strong id="pencairan-due-date">15 November 2026</strong> 
+            </div>
+            <div class="detail-row" style="border-bottom: none;">
+                <span>No. Transaksi:</span>
+                <strong id="pencairan-transaction-no">1942798098145398</strong>
+            </div>
+        </div>
+        
+        <div style="display: flex; justify-content: space-around; padding: 20px;">
+            <button onclick="goToHistoryPage()" style="background-color: #1e8449; color: white; padding: 12px 25px; border: none; border-radius: 8px; font-weight: 600;">Lihat Detail Cicilan</button>
+            <button onclick="goToMainPage()" style="background-color: #e9ecef; color: #343a40; padding: 12px 25px; border: 1px solid #ccc; border-radius: 8px; font-weight: 600;">Kembali ke Beranda</button>
+        </div>
+    </div>
+</div>
+
+<div id="account-page" style="display: none;">
+    <div class="page-header">
+        <div class="header-left">
+            <i class="fas fa-arrow-left" onclick="goToMainPage()"></i>
+        </div>
+        <span class="header-title" style="margin: 0 auto;">Akun Saya</span>
+        <div class="header-right">
+            <i class="fas fa-cog"></i>
+        </div>
+    </div>
+    <div class="main-content" style="padding: 20px;">
+        <div class="summary-details">
+            <h5 style="margin-top: 0; color: #1e8449;">Informasi Pribadi</h5>
+            <div class="setting-item">
+                <i class="fas fa-user-circle"></i> <span>Nama Pengguna</span> <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="setting-item">
+                <i class="fas fa-id-card"></i> <span>Verifikasi KTP & Data</span> <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="setting-item">
+                <i class="fas fa-envelope"></i> <span>Ubah Email</span> <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="setting-item" onclick="openBankModal()">
+                <i class="fas fa-credit-card"></i> <span>Rekening Pencairan</span> <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+        
+        <div class="summary-details">
+            <h5 style="margin-top: 0; color: #1e8449;">Pengaturan Aplikasi</h5>
+            <div class="setting-item">
+                <i class="fas fa-lock"></i> <span>Ubah Kata Sandi/PIN</span> <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="setting-item">
+                <i class="fas fa-bell"></i> <span>Pengaturan Notifikasi</span> <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="setting-item">
+                <i class="fas fa-question-circle"></i> <span>Pusat Bantuan</span> <i class="fas fa-chevron-right"></i>
+            </div>
+            <div class="setting-item" style="border-bottom: none;">
+                <i class="fas fa-info-circle"></i> <span>Tentang Aplikasi</span> <i class="fas fa-chevron-right"></i>
+            </div>
+        </div>
+        
+        <button style="margin-top: 30px; width: 100%; background-color: #dc3545; color: white; padding: 12px; border: none; border-radius: 8px;">Keluar Akun</button>
+    </div>
+</div>
+
+<div id="timer-page" style="display: none;">
+    <div class="timer-container">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+            <circle class="timer-circle-progress" cx="50" cy="50" r="45" id="timer-progress-circle"></circle>
+        </svg>
+        <span id="timer-countdown">30</span>
+    </div>
+    <div id="timer-message">Permintaan Anda Sedang Diproses</div>
+    <div id="timer-subtitle">Harap tunggu sebentar. Kami sedang memproses pengajuan pinjaman Anda.</div>
+</div>
+
+<div id="bankModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeBankModal()" style="float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+        <h4>Ubah Rekening Pencairan</h4>
+        <label for="bank-name">Pilih Bank:</label>
+        <select id="bank-name">
+            <option value="BCA">BCA</option>
+            <option value="Mandiri">Mandiri</option>
+            <option value="BRI">BRI</option>
+            <option value="BNI">BNI</option>
+        </select>
+        <label for="account-number">Nomor Rekening:</label>
+        <input type="number" id="account-number" placeholder="Masukkan 10-15 digit nomor rekening" value="1234561135" minlength="10" maxlength="15">
+        
+        <div class="modal-footer">
+            <button onclick="saveBankDetails()">Simpan</button>
+        </div>
+    </div>
+</div>
+
+<div class="app-footer">
+    <a href="#" class="nav-item active" id="nav-beranda" onclick="goToMainPage()">
+        <i class="fas fa-home"></i>
+        Beranda
+    </a>
+    <a href="#" class="nav-item" id="nav-riwayat" onclick="goToHistoryPage()">
+        <i class="fas fa-history"></i>
+        Riwayat
+    </a>
+    <a href="#" class="nav-item" id="nav-akun" onclick="goToAccountPage()">
+        <i class="fas fa-user-circle"></i>
+        Akun Saya
+    </a>
+</div>
+
+<script>
+    // --- KONSTANTA SIMULASI ---
+    const MIN_LOAN = 1000000;
+    const MAX_LOAN = 50000000; 
+    const STEP_LOAN = 500000; 
+    const ANNUAL_INTEREST_RATE = 0.12; 
+    const LOAN_DURATION_MONTHS = 1; 
+    const TIMER_DURATION = 30; 
+
+    // --- VARIABEL GLOBAL & DOM ELEMENTS ---
+    let activeLoans = [
+        // Data pinjaman yang kini semuanya diatur sebagai 'Lunas'
+        { id: 1668500000000, amount: 6550000, tenor: 12, installment: 611333, dueDate: '15/11/2026', status: 'Lunas', loanDate: '24/10/2024', accNum: '12665344', bankName: 'BRI', transactionNo: '1980669801412665344' },
+        { id: 1665400000000, amount: 4530000, tenor: 12, installment: 422000, dueDate: '07/10/2026', status: 'Lunas', loanDate: '07/09/2024', accNum: '28625920', bankName: 'Mandiri', transactionNo: '1964294382828625920' },
+        { id: 1664100000000, amount: 2500000, tenor: 3, installment: 900000, dueDate: '01/01/2026', status: 'Lunas', loanDate: '27/09/2024', accNum: '1135', bankName: 'BCA', transactionNo: '1964294382828625921' }
+    ]; 
+    let currentLoanAmount = 10000000; 
+    let currentTenor = 9;
+    let currentBank = 'BCA';
+    let currentAccount = '1234561135';
+
+    // DOM Elements
+    const mainPage = document.getElementById('main-page');
+    const loanFormPage = document.getElementById('loan-form-page');
+    const pencairanPage = document.getElementById('pencairan-page');
+    const accountPage = document.getElementById('account-page'); 
+    const historyPage = document.getElementById('history-page');
+    const timerPage = document.getElementById('timer-page'); 
+
+    // Loan Form Elements
+    const loanSlider = document.getElementById('loan-slider');
+    const displayAmount = document.getElementById('display-amount');
+    const displayTenorTitle = document.getElementById('display-tenor-title');
+    const summaryBank = document.getElementById('summary-bank');
+    const summaryInstallmentAmount = document.getElementById('summary-installment-amount');
+    const summaryDueDate = document.getElementById('summary-due-date');
+    const summaryReceived = document.getElementById('summary-received');
+    const displayHemat = document.getElementById('display-hemat');
+    const bankModal = document.getElementById('bankModal'); 
+    const realTimeClock = document.getElementById('real-time-clock');
+    const timerProgressCircle = document.getElementById('timer-progress-circle');
+
+    // Navigasi Bawah
+    const navBeranda = document.getElementById('nav-beranda');
+    const navRiwayat = document.getElementById('nav-riwayat');
+    const navAkun = document.getElementById('nav-akun'); 
+    
+    // --- FUNGSI UTILITY ---
+    const CIRCLE_RADIUS = 45;
+    const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * CIRCLE_RADIUS;
+
+    function formatRupiah(number) {
+        const num = Math.max(0, parseFloat(number));
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(num);
+    }
+    
+    function formatShortDate(dateObj) {
+        const day = dateObj.getDate().toString().padStart(2, '0');
+        const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+        const year = dateObj.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
+    
+    function formatFullDate(dateObj) {
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        return dateObj.toLocaleDateString('id-ID', options);
+    }
+
+    function calculateDueDate(months) {
+        const today = new Date();
+        const dueDate = new Date(today);
+        dueDate.setMonth(today.getMonth() + months);
+        if (dueDate.getDate() !== today.getDate()) {
+            dueDate.setDate(0); 
+        }
+        return formatShortDate(dueDate);
+    }
+    
+    function calculateLoanDetails(amount, tenor) {
+        const monthlyRate = ANNUAL_INTEREST_RATE / 12;
+        const principal = amount;
+        
+        // Perhitungan Bunga Flat Rate Sederhana
+        const totalInterest = principal * monthlyRate * tenor;
+        let saving = 0; 
+        
+        // Simulasi Diskon
+        if (tenor === 24) {
+             saving = totalInterest * 0.10; // Diskon 10% untuk 24x
+        }
+
+        const totalInterestAfterSaving = totalInterest - saving;
+        const totalPaymentAfterSaving = principal + totalInterestAfterSaving;
+        const finalInstallment = totalPaymentAfterSaving / tenor;
+
+        return {
+            installment: finalInstallment,
+            saving: saving,
+            totalPayment: totalPaymentAfterSaving
+        };
+    }
+
+    // --- REAL TIME CLOCK & DATE ---
+    function updateRealTimeClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        
+        // 1. Update Waktu Kupon (HH:MM:SS)
+        if(realTimeClock) {
+            realTimeClock.textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        
+        // 2. Update Tanggal Cicilan (Simulasi tanggal 1 bulan depan)
+        if(document.getElementById('summary-due-date')) {
+            const date = new Date(now);
+            date.setDate(1); 
+            date.setMonth(date.getMonth() + 1); 
+            document.getElementById('summary-due-date').textContent = formatShortDate(date);
+        }
+    }
+    setInterval(updateRealTimeClock, 1000);
+
+    // --- LOGIKA FORM (LOAN FORM PAGE) ---
+
+    function updateLoanDisplay() {
+        // 1. Update Batas Maksimal Pinjaman
+        document.getElementById('max-loan-display').textContent = formatRupiah(MAX_LOAN);
+
+        // 2. Update Jumlah Pinjaman
+        displayAmount.textContent = formatRupiah(currentLoanAmount);
+        loanSlider.value = currentLoanAmount;
+
+        // 3. Hitung Detail Pinjaman
+        const details = calculateLoanDetails(currentLoanAmount, currentTenor);
+
+        // 4. Update Ringkasan Detail
+        displayTenorTitle.textContent = `Tenor Pinjaman ${LOAN_DURATION_MONTHS} Bulan × ${currentTenor} Cicilan`;
+        summaryReceived.textContent = formatRupiah(currentLoanAmount);
+        summaryInstallmentAmount.textContent = formatRupiah(details.installment);
+        summaryBank.textContent = `${currentBank}*${currentAccount.slice(-4)}`;
+        
+        displayHemat.textContent = formatRupiah(details.saving);
+        displayHemat.style.color = details.saving > 0 ? '#1e8449' : '#343a40';
+        
+        // Ganti pesan kupon jika ada hemat
+        const kuponPesan = currentTenor === 24 ? 
+            'Diskon Bunga 10% (Promo 24x)' : 
+            'Diskon Bunga (Jika Ada)';
+        
+        // Cari elemen strong di dalam kupon section
+        const kuponStrongElement = document.querySelector('.summary-details:nth-child(3) strong');
+        if (kuponStrongElement) {
+             kuponStrongElement.nextElementSibling.textContent = kuponPesan;
+        }
+    }
+
+    function changeLoanAmount(delta) {
+        let newAmount = currentLoanAmount + delta;
+        newAmount = Math.max(MIN_LOAN, Math.min(MAX_LOAN, newAmount));
+        currentLoanAmount = newAmount;
+        updateLoanDisplay();
+    }
+
+    function selectTenor(element, tenor) {
+        document.querySelectorAll('.tenor-option').forEach(el => {
+            el.classList.remove('active');
+        });
+        element.classList.add('active');
+        currentTenor = tenor;
+        updateLoanDisplay();
+    }
+
+    if (loanSlider) {
+        loanSlider.addEventListener('input', () => {
+            currentLoanAmount = parseInt(loanSlider.value);
+            updateLoanDisplay();
+        });
+    }
+
+    // --- NAVIGASI ANTAR HALAMAN & RIWAYAT ---
+
+    function hideAllPages() {
+        [mainPage, loanFormPage, pencairanPage, accountPage, historyPage, timerPage].forEach(page => {
+            page.style.display = 'none';
+        });
+        document.querySelectorAll('.nav-item').forEach(nav => {
+            nav.classList.remove('active');
+        });
+        // Sembunyikan banner iklan di semua halaman kecuali mainPage
+        document.getElementById('ad-banner-bottom').style.display = 'none';
+    }
+
+    function goToMainPage() {
+        hideAllPages();
+        mainPage.style.display = 'block';
+        document.getElementById('ad-banner-bottom').style.display = 'block'; // Tampilkan iklan di Main Page
+        navBeranda.classList.add('active');
+        renderMainPageActiveLoans(); 
+    }
+    
+    function goToLoanForm() {
+        hideAllPages();
+        loanFormPage.style.display = 'block';
+        navBeranda.classList.add('active');
+        updateLoanDisplay();
+    }
+
+    function goToHistoryPage() {
+        hideAllPages();
+        historyPage.style.display = 'block';
+        navRiwayat.classList.add('active');
+        renderHistory(); 
+    }
+
+    function goToAccountPage() {
+        hideAllPages();
+        accountPage.style.display = 'block';
+        navAkun.classList.add('active');
+    }
+
+    function goToPencairanPage(latestLoan) {
+        hideAllPages();
+        pencairanPage.style.display = 'block';
+        navBeranda.classList.add('active');
+        
+        const today = new Date();
+        const futureDate = new Date(today);
+        // Simulasi jatuh tempo 1 tahun ke depan untuk detail pencairan
+        futureDate.setFullYear(futureDate.getFullYear() + 1); 
+
+        // Update detail di halaman pencairan (Success Page)
+        document.getElementById('pencairan-amount').textContent = formatRupiah(latestLoan.amount);
+        document.getElementById('pencairan-bank').textContent = latestLoan.bankName;
+        document.getElementById('pencairan-bank-acc').textContent = latestLoan.accNum;
+        document.getElementById('pencairan-date').textContent = formatFullDate(today); // Tanggal hari ini
+        document.getElementById('pencairan-total-payment').textContent = formatRupiah(latestLoan.totalPayment);
+        document.getElementById('pencairan-due-date').textContent = formatFullDate(futureDate); // Jatuh tempo 1 tahun
+        document.getElementById('pencairan-transaction-no').textContent = latestLoan.transactionNo;
+    }
+
+    function calculateDaysLeft(dueDateString) {
+        const parts = dueDateString.split('/');
+        const dueDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`); 
+        const today = new Date();
+        dueDate.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+
+        const timeDiff = dueDate.getTime() - today.getTime();
+        return Math.ceil(timeDiff / (1000 * 3600 * 24));
+    }
+
+
+    function renderMainPageActiveLoans() {
+        // Hanya menghitung pinjaman yang statusnya 'Aktif'
+        const totalLoanActive = activeLoans
+            .filter(loan => loan.status === 'Aktif')
+            .reduce((sum, loan) => sum + loan.amount, 0);
+            
+        document.getElementById('total-loan-display').textContent = formatRupiah(totalLoanActive);
+
+        const activeListContainer = document.getElementById('active-loan-list');
+        const activeLoansFiltered = activeLoans.filter(loan => loan.status === 'Aktif').sort((a, b) => b.id - a.id);
+        
+        document.getElementById('active-loan-count').textContent = activeLoansFiltered.length;
+
+        // Karena semua dummy diatur 'Lunas', ini akan selalu muncul
+        if (activeLoansFiltered.length === 0) {
+            activeListContainer.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 20px 0;">Belum ada pinjaman aktif saat ini.</p>';
+            return;
+        }
+
+        activeListContainer.innerHTML = activeLoansFiltered.map(loan => {
+            const daysLeft = calculateDaysLeft(loan.dueDate);
+            
+            return `
+                <div class="loan-item-card Aktif">
+                    <h5>Jumlah Pinjaman</h5>
+                    <h4 style="margin: 0 0 10px; font-weight: 700; color: #343a40;">${formatRupiah(loan.amount)}</h4>
+                    <div class="detail-row">
+                        <span><i class="fas fa-clock" style="color: #1e8449;"></i> Jatuh Tempo: Tersisa **${daysLeft} Hari**</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Tanggal Pencairan:</span>
+                        <strong>${loan.loanDate}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Periode Pinjaman:</span>
+                        <strong>${loan.tenor} Periode</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>No. Transaksi:</span>
+                        <strong>${loan.transactionNo}</strong>
+                    </div>
+                    <button onclick="alert('Membayar pinjaman ${loan.transactionNo}')">Bayar Segera</button>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    function renderHistory() {
+        // Total pinjaman aktif di halaman riwayat juga akan 0
+        const totalLoanActive = activeLoans
+            .filter(loan => loan.status === 'Aktif')
+            .reduce((sum, loan) => sum + loan.amount, 0);
+            
+        document.getElementById('total-active-loan-history').textContent = formatRupiah(totalLoanActive);
+        
+        const listContainer = document.getElementById('loan-history-list');
+        const emptyMessage = document.getElementById('empty-history-message');
+        
+        // Menampilkan semua riwayat, baik Aktif maupun Lunas
+        let allLoans = activeLoans.sort((a, b) => b.id - a.id); 
+
+        if (allLoans.length === 0) {
+            listContainer.innerHTML = emptyMessage.outerHTML; 
+            document.getElementById('empty-history-message').style.display = 'block';
+            return;
+        }
+
+        if (document.getElementById('empty-history-message')) {
+            document.getElementById('empty-history-message').style.display = 'none';
+        }
+
+        listContainer.innerHTML = allLoans.map(loan => {
+            const daysLeft = calculateDaysLeft(loan.dueDate);
+            
+            const statusStyle = loan.status === 'Lunas' ? 'Lunas' : 'Aktif';
+            // Tombol Bayar hanya muncul jika status 'Aktif'
+            const button = loan.status === 'Aktif' ? `<button onclick="alert('Membayar pinjaman ${loan.transactionNo}')">Bayar Segera</button>` : '';
+            const dueDateText = loan.status === 'Aktif' ? `Jatuh Tempo: Tersisa **${daysLeft} Hari**` : 'Status: **Lunas**';
+            
+            return `
+                <div class="loan-item-card ${statusStyle}">
+                    <h5>Jumlah Pinjaman</h5>
+                    <h4 style="margin: 0 0 10px; font-weight: 700; color: ${loan.status === 'Lunas' ? '#6c757d' : '#343a40'};">${formatRupiah(loan.amount)}</h4>
+                    <div class="detail-row">
+                        <span><i class="fas fa-clock" style="color: ${loan.status === 'Lunas' ? '#6c757d' : '#1e8449'};"></i> ${dueDateText}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Tanggal Pencairan:</span>
+                        <strong>${loan.loanDate}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Periode Pinjaman:</span>
+                        <strong>${loan.tenor} Periode</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>No. Transaksi:</span>
+                        <strong>${loan.transactionNo}</strong>
+                    </div>
+                    ${button}
+                </div>
+            `;
+        }).join('');
+    }
+
+    // --- LOGIKA TIMER ---
+
+    function startTimer() {
+        hideAllPages();
+        timerPage.style.display = 'flex';
+        let timeLeft = TIMER_DURATION;
+        const countdownElement = document.getElementById('timer-countdown');
+        
+        // Atur Properti Awal SVG
+        timerProgressCircle.setAttribute('r', CIRCLE_RADIUS);
+        timerProgressCircle.setAttribute('stroke-dasharray', CIRCLE_CIRCUMFERENCE);
+        timerProgressCircle.setAttribute('stroke-dashoffset', '0');
+        
+        countdownElement.textContent = timeLeft;
+
+        const timerInterval = setInterval(() => {
+            timeLeft--;
+            countdownElement.textContent = timeLeft;
+            
+            // Hitung dan Atur Progress SVG
+            const progress = timeLeft / TIMER_DURATION;
+            const offset = CIRCLE_CIRCUMFERENCE * (1 - progress);
+            timerProgressCircle.setAttribute('stroke-dashoffset', offset);
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                processLoanCompletion();
+            }
+        }, 1000);
+    }
+
+    function processLoanCompletion() {
+        const details = calculateLoanDetails(currentLoanAmount, currentTenor);
+        const today = new Date();
+        
+        const newLoan = {
+            id: Date.now(),
+            amount: currentLoanAmount,
+            tenor: currentTenor,
+            installment: details.installment,
+            dueDate: calculateDueDate(currentTenor * LOAN_DURATION_MONTHS), // Menggunakan logika tenor
+            status: 'Aktif', // Pinjaman baru akan selalu Aktif
+            loanDate: formatShortDate(today),
+            accNum: currentAccount.slice(-4),
+            bankName: currentBank,
+            transactionNo: Math.floor(10000000000000000000 + Math.random() * 90000000000000000000).toString().substring(0, 18), 
+            totalPayment: details.totalPayment
+        };
+        activeLoans.unshift(newLoan); // Tambahkan pinjaman baru
+
+        goToPencairanPage(newLoan); 
+    }
+
+    // --- LOGIKA MODAL REKENING BANK ---
+
+    function openBankModal() {
+        const pageFrom = document.getElementById('loan-form-page').style.display === 'block' ? 'form' : 'account';
+        
+        document.getElementById('bank-name').value = currentBank;
+        document.getElementById('account-number').value = currentAccount;
+        bankModal.style.display = 'block';
+        bankModal.setAttribute('data-source', pageFrom);
+    }
+
+    function closeBankModal() {
+        bankModal.style.display = 'none';
+    }
+
+    function saveBankDetails() {
+        const newBank = document.getElementById('bank-name').value;
+        const newAccount = document.getElementById('account-number').value;
+
+        if (newAccount.length < 5) {
+            alert('Nomor rekening minimal 5 digit.');
+            return;
+        }
+
+        currentBank = newBank;
+        currentAccount = newAccount;
+        closeBankModal();
+        
+        const pageFrom = bankModal.getAttribute('data-source');
+        if (pageFrom === 'form') {
+            updateLoanDisplay(); 
+        }
+        alert(`Rekening diubah menjadi ${currentBank}*${currentAccount.slice(-4)}`);
+    }
+
+    window.onclick = function(event) {
+        if (event.target == bankModal) {
+            closeBankModal();
+        }
+    }
+    
+    // Inisialisasi tampilan awal
+    document.addEventListener('DOMContentLoaded', () => {
+        updateRealTimeClock();
+        goToMainPage();
+        updateLoanDisplay(); 
+    });
+</script>
+
+</body>
+</html>
